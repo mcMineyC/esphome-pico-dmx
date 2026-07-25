@@ -103,14 +103,6 @@ void DmxLight::write_state(light::LightState *state) {
       this->write_cct_(state);
       break;
   }
-//   if (state->is_transformer_active()) {
-//     this->schedule_show();
-//   }
-}
-void DmxLight::update_state(light::LightState *state) {
-  // Pass intermediate frame steps during active transitions straight to DMX
-  ESP_LOGV(TAG, "Updating state!");
-  this->write_state(state);
 }
 
 void DmxLight::write_dimmer_(light::LightState *state) {
@@ -135,10 +127,12 @@ void DmxLight::write_rgb_(light::LightState *state) {
     // 1. Convert mireds to raw RGB color spectrum
     mireds_to_rgb(mireds, &red, &green, &blue);
 
-    // 2. Scale by master brightness & on/off state
-    red *= brightness;
-    green *= brightness;
-    blue *= brightness;
+    // 2. Scale by master brightness & on/off state, then gamma-correct so this
+    // branch matches the perceptual brightness curve of current_values_as_rgb()
+    // used below (important for smooth-looking transitions/effects in CT mode).
+    red = state->gamma_correct_lut(red * brightness);
+    green = state->gamma_correct_lut(green * brightness);
+    blue = state->gamma_correct_lut(blue * brightness);
 
   } else {
     // Standard RGB Color Wheel mode
@@ -184,8 +178,10 @@ void DmxLight::write_rgbww_(light::LightState *state) {
     float ct_factor = (mireds - this->cold_white_mireds_) / mired_range;
     ct_factor = std::clamp(ct_factor, 0.0f, 1.0f);
 
-    warm_white = ct_factor * brightness;
-    cold_white = (1.0f - ct_factor) * brightness;
+    // Gamma-correct here to match current_values_as_rgbww()'s curve below,
+    // used in the direct-RGBWW branch (matters for transitions/effects).
+    warm_white = state->gamma_correct_lut(ct_factor * brightness);
+    cold_white = state->gamma_correct_lut((1.0f - ct_factor) * brightness);
     
     // RGB channels remain off during pure CT mode
     red = 0.0f;
@@ -229,8 +225,10 @@ void DmxLight::write_cct_(light::LightState *state) {
     float ct_factor = (mireds - this->cold_white_mireds_) / mired_range;
     ct_factor = std::clamp(ct_factor, 0.0f, 1.0f);
 
-    warm_white = ct_factor * brightness;
-    cold_white = (1.0f - ct_factor) * brightness;
+    // Gamma-correct here to match current_values_as_cwww()'s curve below,
+    // used in the direct-slider branch (matters for transitions/effects).
+    warm_white = state->gamma_correct_lut(ct_factor * brightness);
+    cold_white = state->gamma_correct_lut((1.0f - ct_factor) * brightness);
 
   } else {
     // Standard CCT slider extraction

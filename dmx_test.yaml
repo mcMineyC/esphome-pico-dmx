@@ -36,10 +36,14 @@ light:
     start_address: 1
     cold_white_color_temperature: 6500K
     warm_white_color_temperature: 2700K
+    default_transition_length: 1s  # Smooth 1-second fade by default
+    effects:
+      - random:
+      - strobe:
   - platform: rp2_dmx
     name: "PAR 1 WW"
     type: rgbww
     start_address: 4
     cold_white_color_temperature: 6500K
     warm_white_color_temperature: 2700K
-#  default_transition_length: 1s  # Smooth 1-second fade by default
+    default_transition_length: 1s

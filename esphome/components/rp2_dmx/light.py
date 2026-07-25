@@ -22,8 +22,15 @@ LIGHT_TYPES = {
     "cct": DmxLightType.CCT,
 }
 
+# RGB_LIGHT_SCHEMA (superset of BRIGHTNESS_ONLY_LIGHT_SCHEMA) used for every fixture
+# type here, not just rgb/rgbw/rgbww. This is what unlocks default_transition_length,
+# flash_transition_length, gamma_correct, and effects: in light.LIGHT_SCHEMA (base)
+# alone. Effects that target color capabilities a given fixture type doesn't have
+# (e.g. RGB channels on a dimmer) are no-ops, gated internally by each effect's own
+# color-mode check (see RandomLightEffect::apply()), so allowing the full RGB effect
+# list across all types is safe.
 CONFIG_SCHEMA = cv.All(
-    light.LIGHT_SCHEMA.extend(
+    light.RGB_LIGHT_SCHEMA.extend(
         {
             cv.GenerateID(CONF_OUTPUT_ID): cv.declare_id(DmxLight),
             cv.GenerateID(CONF_DMX_ID): cv.use_id(DmxController),

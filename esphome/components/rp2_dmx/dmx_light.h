@@ -30,8 +30,10 @@ class DmxLight : public light::LightOutput, public Component {
  protected:
   light::LightTraits get_traits() override;
 
+  // No update_state() override -- LightState::loop() always calls write_state()
+  // right after any transformer step anyway (via next_write_), so overriding
+  // update_state() to also call write_state() would just double the DMX writes.
   void write_state(light::LightState *state) override;
-  void update_state(light::LightState *state) override;
 
  private:
   void write_dimmer_(light::LightState *state);
