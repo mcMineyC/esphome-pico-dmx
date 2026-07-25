@@ -1,0 +1,10 @@
+{
+  "name": "dmx",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "owner": "jostlowe",
+      "name": "Pico-DMX"
+    }
+  ]
+}

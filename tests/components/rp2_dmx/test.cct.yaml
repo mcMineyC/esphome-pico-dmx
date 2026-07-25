@@ -1,0 +1,11 @@
+dmx:
+  id: dmx_bus
+  tx_pin: GPIO0
+
+light:
+  - platform: dmx
+    name: "DMX CCT Light"
+    type: cct
+    start_address: 1
+    cold_white_color_temperature: 6500K
+    warm_white_color_temperature: 2700K

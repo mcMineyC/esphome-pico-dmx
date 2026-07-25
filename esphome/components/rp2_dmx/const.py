@@ -1,0 +1,6 @@
+CONF_TYPE = "type"
+CONF_START_ADDRESS = "start_address"
+CONF_TX_PIN = "tx_pin"
+CONF_DMX_ID = "dmx_id"
+CONF_COLD_WHITE_COLOR_TEMPERATURE = "cold_white_color_temperature"
+CONF_WARM_WHITE_COLOR_TEMPERATURE = "warm_white_color_temperature"
