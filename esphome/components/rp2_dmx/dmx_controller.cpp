@@ -16,7 +16,10 @@ void DmxController::setup() {
 
   this->universe_[0] = 0;
 
-  this->dmx_.begin(this->tx_pin_);
+  // pio0/pio1 are globals from the pico-sdk (hardware/pio.h), selected at
+  // runtime based on the `pio` config option (0 = pio0, 1 = pio1).
+  PIO pio_instance = this->pio_number_ == 1 ? pio1 : pio0;
+  this->dmx_.begin(this->tx_pin_, pio_instance);
 
   this->dirty_ = true;
 }
